@@ -74,11 +74,10 @@ fun GlobeOverlay(texture: Bitmap, onTap: () -> Unit = {}, alpha: Float = 1f, mod
             contentScale = ContentScale.Fit,
             modifier = Modifier
                 .fillMaxSize()
-                .graphicsLayer {
-                    val s = 1f + (1f - alpha) * 0.8f
-                    scaleX = s
-                    scaleY = s
-                }
+                .graphicsLayer(
+                    scaleX = 1f + (1f - alpha) * 0.8f,
+                    scaleY = 1f + (1f - alpha) * 0.8f
+                )
                 .pointerInput(texture) {
                     detectDragGestures { _, drag ->
                         val d = minOf(size.width, size.height).toFloat()

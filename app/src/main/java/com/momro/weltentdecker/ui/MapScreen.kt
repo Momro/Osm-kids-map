@@ -149,7 +149,9 @@ fun MapScreen() {
         val opts = BitmapFactory.Options().apply { inSampleSize = 2 }
         BitmapFactory.decodeResource(context.resources, R.drawable.earth, opts)
     }
-    val bordersOverlay = remember { TilesOverlay(MapTileProviderBasic(context, bordersPlacesSource)) }
+    val bordersOverlay = remember {
+        TilesOverlay(MapTileProviderBasic(context, bordersPlacesSource), context)
+    }
 
     fun doSearch(term: String = query) {
         val q = term.trim()
