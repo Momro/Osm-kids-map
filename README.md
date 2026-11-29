@@ -5,8 +5,8 @@ Kinderfreundliche Karten-App als Alternative zu Google Earth – mit Karten von 
 
 ## Funktionen
 
-- Vollbild-Karte mit **Esri World Terrain** (osmdroid) – reine Landschaft/Schummerung mit Städtenamen, praktisch keine Straßen. Per **Options-Menü (⚙)** lassen sich die Ländergrenzen umschalten (World Terrain Base ↔ Shaded Relief)
-- **3D-Globus**: Die App startet auf einer echten, frei drehbaren Erdkugel (Yaw+Pitch per Wisch, Drehrichtung wie auf der Karte) vor Sternenhimmel; Textur: Höhenmodell mit Höhenfarben. Beim Zoomen **fließender Übergang** (Crossfade) zur Landkarte zwischen Zoom 5 und 7; Zwei-Finger-Zoom geht auch vom Globus aus
+- Vollbild-Karte (osmdroid, **keine Straßen**): bis Zoom 8 buntes **Esri World Physical Map** (Natural Earth, mit Meer-/Gebirgs-Labels), ab Zoom 9 **World Terrain Base** (detaillierte Landschaft). Darüber zuschaltbar per **Options-Menü (⚙)**: **Ländergrenzen & Ortsnamen** (Esri Reference Boundaries & Places, transparent, bis Zoom 23 – je näher man zoomt, desto mehr Städtenamen)
+- **3D-Globus**: Die App startet auf einer echten, frei drehbaren Erdkugel (Yaw+Pitch per Wisch, Drehrichtung wie auf der Karte) vor Sternenhimmel; Textur: NASA Blue Marble (wolkenfreier Satellit). Beim Zoomen **fließender Übergang**: Der Globus vergrößert sich wie ein Hineinzoomen und blendet zwischen Zoom 6 und 7 aus; Zwei-Finger-Zoom geht auch vom Globus aus
 - Große, einfache Knöpfe: **+ / −** (Zoomen) und **„Wo bin ich?"** (Standort wird nur lokal angezeigt)
 - Zoomen auch per Zwei-Finger-Geste
 - Ortssuche (Nominatim/OpenStreetMap) plus Kinder-Chips: 🦁 Zoo, 🌳 Spielplatz, 🏰 Schloss, 🎢 Freizeitpark, 🏙️ Hochhaus, 🏛️ Akropolis
@@ -35,7 +35,7 @@ app/
     data/NominatimRepository.kt   # Ortssuche via Nominatim (OpenStreetMap)
     data/LocationHelper.kt        # einmaliger Standort via LocationManager
     ui/GlobeView.kt               # 3D-Globus (Bitmap-Rendering der Erdkugel)
-  src/main/res/drawable-nodpi/earth.png  # Globus-Textur: NASA-Höhenmodell (Public Domain) mit Höhenfarben, via three-globe examples
+  src/main/res/drawable-nodpi/earth.jpg  # Globus-Textur: NASA Blue Marble (wolkenfrei, Public Domain), via three-globe examples
 ```
 
 ## Lokal bauen
@@ -80,6 +80,6 @@ deinstalliert werden – danach funktionieren Updates ohne Deinstallation.
 ## Karten- & Suchdaten
 
 - Karten © [OpenStreetMap-Mitwirkende](https://www.openstreetmap.org/copyright) (ODbL)
-- Kacheln: [Esri World Terrain](https://www.esri.com/) (© Esri u. a., freie Basemap-Nutzung mit Namensnennung; User-Agent ist in der App gesetzt)
+- Kacheln: [Esri](https://www.esri.com/) World Physical Map / World Terrain Base / Reference Boundaries & Places (© Esri, USGS, NOAA, Natural Earth, HERE, Garmin, © OpenStreetMap-Mitwirkende; User-Agent ist in der App gesetzt)
 - Ortssuche: [Nominatim](https://nominatim.openstreetmap.org/) (nur bei Nutzereingabe, max. 1 Anfrage/s)
-- Globus-Textur: NASA-Höhenmodell (Public Domain) mit Höhenfarben, bezogen aus den [three-globe-Beispielen](https://github.com/vasturiano/three-globe/tree/master/example/img)
+- Globus-Textur: NASA Blue Marble (wolkenfrei, Public Domain), bezogen aus den [three-globe-Beispielen](https://github.com/vasturiano/three-globe/tree/master/example/img)

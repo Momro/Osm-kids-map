@@ -23,6 +23,7 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.alpha
+import androidx.compose.ui.draw.graphicsLayer
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
@@ -73,6 +74,11 @@ fun GlobeOverlay(texture: Bitmap, onTap: () -> Unit = {}, alpha: Float = 1f, mod
             contentScale = ContentScale.Fit,
             modifier = Modifier
                 .fillMaxSize()
+                .graphicsLayer {
+                    val s = 1f + (1f - alpha) * 0.8f
+                    scaleX = s
+                    scaleY = s
+                }
                 .pointerInput(texture) {
                     detectDragGestures { _, drag ->
                         val d = minOf(size.width, size.height).toFloat()

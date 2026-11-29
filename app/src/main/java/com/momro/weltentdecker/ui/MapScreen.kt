@@ -48,6 +48,7 @@ import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.DisposableEffect
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
@@ -75,35 +76,48 @@ import kotlinx.coroutines.withTimeoutOrNull
 import org.osmdroid.events.MapListener
 import org.osmdroid.events.ScrollEvent
 import org.osmdroid.events.ZoomEvent
+import org.osmdroid.tileprovider.MapTileProviderBasic
 import org.osmdroid.tileprovider.tilesource.OnlineTileSourceBase
-import org.osmdroid.util.MapTileIndex
 import org.osmdroid.util.GeoPoint
+import org.osmdroid.util.MapTileIndex
 import org.osmdroid.views.MapView
 import org.osmdroid.views.overlay.Marker
+import org.osmdroid.views.overlay.TilesOverlay
 
 private data class ChipItem(val label: String, val query: String)
 
-private fun esriTileSource(name: String, service: String, maxServiceZoom: Int) =
-    object : OnlineTileSourceBase(
-        name,
-        0,
-        18,
-        256,
-        "",
-        arrayOf("https://server.arcgisonline.com/ArcGIS/rest/services/$service/MapServer/tile/")
-    ) {
-        override fun getTileURLString(pMapTileIndex: Long): String {
-            val z0 = MapTileIndex.getZoom(pMapTileIndex)
-            val z = minOf(z0, maxServiceZoom)
-            val dz = z0 - z
-            val x = MapTileIndex.getX(pMapTileIndex) shr dz
-            val y = MapTileIndex.getY(pMapTileIndex) shr dz
-            return "$baseUrl$z/$y/$x"
-        }
-    }
+private const val ESRI_BASE = "https://server.arcgisonline.com/ArcGIS/rest/services/"
 
-private val terrainWithBorders = esriTileSource("Esri World Terrain Base", "World_Terrain_Base", 16)
-private val terrainShadedOnly = esriTileSource("Esri World Shaded Relief", "World_Shaded_Relief", 11)
+private fun esriTile(z0: Int, x0: Int, y0: Int, service: String, maxServiceZoom: Int): String {
+    val z = minOf(z0, maxServiceZoom)
+    val dz = z0 - z
+    return "${ESRI_BASE}$service/MapServer/tile/$z/${y0 shr dz}/${x0 shr dz}"
+}
+
+private val terrainTileSource = object : OnlineTileSourceBase(
+    "Esri Physical/Terrain", 0, 18, 256, "",
+    arrayOf(ESRI_BASE)
+) {
+    override fun getTileURLString(pMapTileIndex: Long): String {
+        val z0 = MapTileIndex.getZoom(pMapTileIndex)
+        val service = if (z0 <= 8) "World_Physical_Map" else "World_Terrain_Base"
+        return esriTile(z0, MapTileIndex.getX(pMapTileIndex), MapTileIndex.getY(pMapTileIndex), service, 13)
+    }
+}
+
+private val bordersPlacesSource = object : OnlineTileSourceBase(
+    "Esri Boundaries & Places", 0, 18, 256, "",
+    arrayOf(ESRI_BASE)
+) {
+    override fun getTileURLString(pMapTileIndex: Long): String =
+        esriTile(
+            MapTileIndex.getZoom(pMapTileIndex),
+            MapTileIndex.getX(pMapTileIndex),
+            MapTileIndex.getY(pMapTileIndex),
+            "Reference/World_Boundaries_and_Places",
+            23
+        )
+}
 
 private val chips = listOf(
     ChipItem("🦁 Zoo", "Zoo"),
@@ -131,7 +145,11 @@ fun MapScreen() {
     var globeAlpha by remember { mutableStateOf(1f) }
     var menuExpanded by remember { mutableStateOf(false) }
     var showBorders by remember { mutableStateOf(true) }
-    val earthTexture = remember { BitmapFactory.decodeResource(context.resources, R.drawable.earth) }
+    val earthTexture = remember {
+        val opts = BitmapFactory.Options().apply { inSampleSize = 2 }
+        BitmapFactory.decodeResource(context.resources, R.drawable.earth, opts)
+    }
+    val bordersOverlay = remember { TilesOverlay(MapTileProviderBasic(context, bordersPlacesSource)) }
 
     fun doSearch(term: String = query) {
         val q = term.trim()
@@ -220,16 +238,12 @@ fun MapScreen() {
         }
     }
 
-    fun applyTileSource() {
-        mapView?.setTileSource(if (showBorders) terrainWithBorders else terrainShadedOnly)
-    }
-
     Box(modifier = Modifier.fillMaxSize()) {
         AndroidView(
             modifier = Modifier.fillMaxSize(),
             factory = { ctx ->
                 MapView(ctx).apply {
-                    setTileSource(terrainWithBorders)
+                    setTileSource(terrainTileSource)
                     setMultiTouchControls(true)
                     setBuiltInZoomControls(false)
                     minZoomLevel = 3.0
@@ -238,7 +252,7 @@ fun MapScreen() {
                     controller.setCenter(GeoPoint(51.1657, 10.4515))
                     addMapListener(object : MapListener {
                         override fun onZoom(event: ZoomEvent?): Boolean {
-                            globeAlpha = ((7.0 - zoomLevelDouble) / 2.0).coerceIn(0.0, 1.0).toFloat()
+                            globeAlpha = ((7.0 - zoomLevelDouble) / 1.0).coerceIn(0.0, 1.0).toFloat()
                             return false
                         }
 
@@ -252,6 +266,16 @@ fun MapScreen() {
         DisposableEffect(mapView) {
             mapView?.onResume()
             onDispose { mapView?.onPause() }
+        }
+
+        LaunchedEffect(mapView, showBorders) {
+            val mv = mapView ?: return@LaunchedEffect
+            if (showBorders) {
+                if (!mv.overlays.contains(bordersOverlay)) mv.overlays.add(0, bordersOverlay)
+            } else {
+                mv.overlays.remove(bordersOverlay)
+            }
+            mv.invalidate()
         }
 
         if (globeAlpha > 0f && earthTexture != null) {
@@ -316,10 +340,7 @@ fun MapScreen() {
                 DropdownMenu(expanded = menuExpanded, onDismissRequest = { menuExpanded = false }) {
                     DropdownMenuItem(
                         text = { Text(stringResource(R.string.borders_label)) },
-                        onClick = {
-                            showBorders = !showBorders
-                            applyTileSource()
-                        },
+                        onClick = { showBorders = !showBorders },
                         trailingIcon = {
                             Switch(checked = showBorders, onCheckedChange = null)
                         }
