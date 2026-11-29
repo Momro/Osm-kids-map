@@ -28,6 +28,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.PointMode
 import androidx.compose.ui.graphics.asImageBitmap
 import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.layout.ContentScale
@@ -64,8 +65,8 @@ fun GlobeOverlay(texture: Bitmap, onTap: () -> Unit = {}, modifier: Modifier = M
                 .map { Offset(it.first.x * size.width, it.first.y * size.height) }
             val big = stars.filter { it.second >= 0.8f }
                 .map { Offset(it.first.x * size.width, it.first.y * size.height) }
-            if (small.isNotEmpty()) drawPoints(small, color = Color.White.copy(alpha = 0.55f), strokeWidth = 1.5f)
-            if (big.isNotEmpty()) drawPoints(big, color = Color(0xFFBFD4FF), strokeWidth = 3f)
+            if (small.isNotEmpty()) drawPoints(small, PointMode.Points, color = Color.White.copy(alpha = 0.55f), strokeWidth = 1.5f)
+            if (big.isNotEmpty()) drawPoints(big, PointMode.Points, color = Color(0xFFBFD4FF), strokeWidth = 3f)
         }
         Image(
             bitmap = globe.asImageBitmap(),
