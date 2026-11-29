@@ -15,7 +15,7 @@
     <string name="info_title">Über diese App</string>
     <string name="info_message">Welt-Entdecker ist eine kostenlose Karten-App für Kinder – eine Alternative zu Google Earth.\n\n• Kein Login, keine Werbung, kein Tracking – es werden keine Daten gesammelt oder verschickt.\n• Dein Standort wird nur lokal auf der Karte angezeigt und nicht gespeichert.\n• Karte: Esri Physical/Terrain (Landschaft, keine Straßen) – © Esri, USGS, NOAA, Natural Earth; Grenzen &amp; Ortsnamen: © Esri, HERE, Garmin, OpenStreetMap-Mitwirkende\n• Ortssuche: Nominatim (OpenStreetMap)\n\nTipp: Zoome mit zwei Fingern oder den großen +/−-Knöpfen!</string>
     <string name="close">Schließen</string>
-    <string name="globe_hint">🌍 Wisch zum Drehen/Kippen! Tippe oder drücke +, um ran zu zoomen</string>
+    <string name="globe_hint">🌍 Wisch zum Drehen/Kippen! Mit zwei Fingern reinzoomen oder + drücken</string>
     <string name="info_version">Version %1$s (Build %2$d)</string>
     <string name="options_cd">Optionen</string>
     <string name="borders_label">Ländergrenzen &amp; Ortsnamen</string>

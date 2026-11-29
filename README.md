@@ -6,10 +6,10 @@ Kinderfreundliche Karten-App als Alternative zu Google Earth – mit Karten von 
 ## Funktionen
 
 - Vollbild-Karte (osmdroid, **keine Straßen**): bis Zoom 8 buntes **Esri World Physical Map** (Natural Earth, mit Meer-/Gebirgs-Labels), ab Zoom 9 **World Terrain Base** (detaillierte Landschaft). Darüber zuschaltbar per **Options-Menü (⚙)**: **Ländergrenzen & Ortsnamen** (Esri Reference Boundaries & Places, transparent, bis Zoom 23 – je näher man zoomt, desto mehr Städtenamen)
-- **3D-Globus**: Die App startet auf einer echten, frei drehbaren Erdkugel (Yaw+Pitch per Wisch, Drehrichtung wie auf der Karte) vor Sternenhimmel; Textur: NASA Blue Marble (wolkenfreier Satellit). Beim Zoomen **fließender Übergang**: Der Globus vergrößert sich wie ein Hineinzoomen und blendet zwischen Zoom 6 und 7 aus; Zwei-Finger-Zoom geht auch vom Globus aus
+- **3D-Globus**: Die App startet auf einer echten, frei drehbaren Erdkugel (Yaw+Pitch per Wisch, Drehrichtung wie auf der Karte) vor hellem Sternenhimmel; Textur: NASA Blue Marble (wolkenfrei, aufgehellt). Beim Zoomen **fließender Übergang**: Der Globus vergrößert sich wie ein Hineinzoomen und blendet zwischen Zoom 6 und 7 aus; **Zwei-Finger-Zoom direkt vom Globus aus** möglich
 - Große, einfache Knöpfe: **+ / −** (Zoomen) und **„Wo bin ich?"** (Standort wird nur lokal angezeigt)
 - Zoomen auch per Zwei-Finger-Geste
-- Ortssuche (Nominatim/OpenStreetMap) plus Kinder-Chips: 🦁 Zoo, 🌳 Spielplatz, 🏰 Schloss, 🎢 Freizeitpark, 🏙️ Hochhaus, 🏛️ Akropolis
+- Ortssuche (Nominatim/OpenStreetMap)
 - Bunte Marker für gefundene Orte („Du bist hier!"-Punkt für den eigenen Standort)
 - Info-Dialog mit Datenschutz-Hinweisen und **Versionsanzeige** (zum Gegenprüfen der installierten Version)
 

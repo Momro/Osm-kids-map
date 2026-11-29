@@ -9,8 +9,8 @@ import android.graphics.Shader
 import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
-import androidx.compose.foundation.gestures.detectDragGestures
 import androidx.compose.foundation.gestures.detectTapGestures
+import androidx.compose.foundation.gestures.detectTransformGestures
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.padding
@@ -45,7 +45,13 @@ import kotlin.random.Random
 private const val GLOBE_SIZE = 512
 
 @Composable
-fun GlobeOverlay(texture: Bitmap, onTap: () -> Unit = {}, alpha: Float = 1f, modifier: Modifier = Modifier) {
+fun GlobeOverlay(
+    texture: Bitmap,
+    onTap: () -> Unit = {},
+    onPinchZoom: (Float) -> Unit = {},
+    alpha: Float = 1f,
+    modifier: Modifier = Modifier
+) {
     var yaw by remember { mutableStateOf(0f) }
     var pitch by remember { mutableStateOf(0f) }
 
@@ -59,9 +65,9 @@ fun GlobeOverlay(texture: Bitmap, onTap: () -> Unit = {}, alpha: Float = 1f, mod
         List(240) { Offset(rnd.nextFloat(), rnd.nextFloat()) to rnd.nextFloat() }
     }
 
-    Box(modifier = modifier.fillMaxSize().alpha(alpha).background(Color(0xFF0A1230))) {
+    Box(modifier = modifier.fillMaxSize().alpha(alpha).background(Color(0xFF24407E))) {
         Canvas(modifier = Modifier.fillMaxSize()) {
-            drawRect(Brush.verticalGradient(listOf(Color(0xFF16296B), Color(0xFF070D24))))
+            drawRect(Brush.verticalGradient(listOf(Color(0xFF4A6FD0), Color(0xFF1C2E63))))
             val small = stars.filter { it.second < 0.8f }
                 .map { Offset(it.first.x * size.width, it.first.y * size.height) }
             val big = stars.filter { it.second >= 0.8f }
@@ -76,10 +82,11 @@ fun GlobeOverlay(texture: Bitmap, onTap: () -> Unit = {}, alpha: Float = 1f, mod
             modifier = Modifier
                 .fillMaxSize()
                 .pointerInput(texture) {
-                    detectDragGestures { _, drag ->
+                    detectTransformGestures { _, pan, zoom, _ ->
                         val d = minOf(size.width, size.height).toFloat()
-                        yaw -= drag.x / d * PI.toFloat()
-                        pitch = (pitch - drag.y / d * (PI.toFloat() / 2f)).coerceIn(-1.45f, 1.45f)
+                        yaw -= pan.x / d * PI.toFloat()
+                        pitch = (pitch - pan.y / d * (PI.toFloat() / 2f)).coerceIn(-1.45f, 1.45f)
+                        if (zoom != 1f) onPinchZoom(zoom)
                     }
                 }
                 .pointerInput(Unit) {
@@ -116,6 +123,10 @@ private fun renderGlobeBitmap(
     val sinY = sin(yaw.toDouble())
     val cosP = cos(pitch.toDouble())
     val sinP = sin(pitch.toDouble())
+    val lLen = sqrt(0.45 * 0.45 + 0.55 * 0.55 + 0.70 * 0.70)
+    val lx = -0.45 / lLen
+    val ly = 0.55 / lLen
+    val lz = 0.70 / lLen
     for (j in 0 until outSize) {
         val v = (j + 0.5f - r) / diskR
         val y0 = (-v).toDouble()
@@ -134,7 +145,14 @@ private fun renderGlobeBitmap(
             var tx = (((lon + PI) / (2.0 * PI)) * texW).toInt()
             tx = ((tx % texW) + texW) % texW
             val ty = (((PI / 2.0 - lat) / PI) * texH).toInt().coerceIn(0, texH - 1)
-            pixels[row + i] = texPixels[ty * texW + tx]
+            val src = texPixels[ty * texW + tx]
+            val diff = (u * lx + y0 * ly + w * lz).coerceAtLeast(0.0)
+            val f = (0.82 + 0.40 * diff).coerceAtMost(1.18)
+            val a = src ushr 24
+            val pr = ((src shr 16 and 0xFF) * f).toInt().coerceAtMost(255)
+            val pg = ((src shr 8 and 0xFF) * f).toInt().coerceAtMost(255)
+            val pb = ((src and 0xFF) * f).toInt().coerceAtMost(255)
+            pixels[row + i] = (a shl 24) or (pr shl 16) or (pg shl 8) or pb
         }
     }
 
@@ -150,19 +168,10 @@ private fun renderGlobeBitmap(
     }
     canvas.drawCircle(r, r, diskR * 1.15f, glowPaint)
     canvas.drawBitmap(Bitmap.createBitmap(pixels, outSize, outSize, Bitmap.Config.ARGB_8888), 0f, 0f, null)
-    val shadePaint = Paint().apply {
-        shader = RadialGradient(
-            r, r, diskR,
-            AndroidColor.TRANSPARENT,
-            AndroidColor.argb(55, 0, 0, 20),
-            Shader.TileMode.CLAMP
-        )
-    }
-    canvas.drawCircle(r, r, diskR, shadePaint)
     val highlightPaint = Paint().apply {
         shader = RadialGradient(
             r * 0.7f, r * 0.65f, diskR * 0.8f,
-            AndroidColor.argb(100, 255, 255, 255),
+            AndroidColor.argb(70, 255, 255, 255),
             AndroidColor.TRANSPARENT,
             Shader.TileMode.CLAMP
         )
