@@ -6,12 +6,12 @@ Kinderfreundliche Karten-App als Alternative zu Google Earth – mit Karten von 
 ## Funktionen
 
 - Vollbild-Karte mit **OpenTopoMap**-Kacheln (osmdroid) – topografische Landkarte mit Bergen, Tälern und Höhenlinien statt Stadt-Fokus
-- **3D-Globus**: Die App startet auf einer Erdkugel im Weltraum (Höhenmodell mit Höhenfarben: Ozean blau, Tiefland grün, Berge braun/weiß); sie bleibt bis Zoom 7 sichtbar. Per Wischen seitlich drehbar (keine Eigenrotation), Tippen oder + drücken holt die Landkarte hervor
+- **3D-Globus**: Die App startet auf einer hellen Erdkugel vor Sternenhimmel (Höhenmodell mit Höhenfarben: Ozean blau, Tiefland grün, Berge braun/weiß); sie bleibt bis Zoom 7 sichtbar. Per Wischen drehbar **und kippbar** (oben/unten), Zwei-Finger-Zoom geht auch vom Globus aus; Tippen oder + drücken holt die Landkarte hervor
 - Große, einfache Knöpfe: **+ / −** (Zoomen) und **„Wo bin ich?"** (Standort wird nur lokal angezeigt)
 - Zoomen auch per Zwei-Finger-Geste
 - Ortssuche (Nominatim/OpenStreetMap) plus Kinder-Chips: 🦁 Zoo, 🌳 Spielplatz, 🏰 Schloss, 🎢 Freizeitpark, 🏙️ Hochhaus, 🏛️ Akropolis
 - Bunte Marker für gefundene Orte („Du bist hier!"-Punkt für den eigenen Standort)
-- Info-Dialog mit Datenschutz-Hinweisen
+- Info-Dialog mit Datenschutz-Hinweisen und **Versionsanzeige** (zum Gegenprüfen der installierten Version)
 
 ## Datenschutz
 

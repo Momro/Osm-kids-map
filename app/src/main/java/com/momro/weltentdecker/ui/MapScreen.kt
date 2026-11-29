@@ -29,12 +29,14 @@ import androidx.compose.material.icons.filled.ZoomIn
 import androidx.compose.material.icons.filled.ZoomOut
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.AssistChip
+import androidx.compose.material3.AssistChipDefaults
 import androidx.compose.material3.Card
 import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.FloatingActionButton
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
+import androidx.compose.material3.IconButtonDefaults
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.OutlinedTextFieldDefaults
@@ -59,6 +61,7 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.compose.ui.viewinterop.AndroidView
 import androidx.core.content.ContextCompat
+import com.momro.weltentdecker.BuildConfig
 import com.momro.weltentdecker.R
 import com.momro.weltentdecker.data.LocationHelper
 import com.momro.weltentdecker.data.NominatimRepository
@@ -253,7 +256,8 @@ fun MapScreen() {
                 Card(
                     modifier = Modifier.weight(1f),
                     shape = RoundedCornerShape(28.dp),
-                    elevation = CardDefaults.cardElevation(defaultElevation = 6.dp)
+                    elevation = CardDefaults.cardElevation(defaultElevation = 6.dp),
+                    colors = CardDefaults.cardColors(containerColor = Color.White)
                 ) {
                     Row(
                         modifier = Modifier
@@ -283,12 +287,14 @@ fun MapScreen() {
                         }
                     }
                 }
-                IconButton(onClick = { showInfo = true }) {
-                    Icon(
-                        Icons.Default.Info,
-                        contentDescription = stringResource(R.string.info_cd),
-                        tint = MaterialTheme.colorScheme.primary
+                IconButton(
+                    onClick = { showInfo = true },
+                    colors = IconButtonDefaults.iconButtonColors(
+                        containerColor = Color.White,
+                        contentColor = MaterialTheme.colorScheme.primary
                     )
+                ) {
+                    Icon(Icons.Default.Info, contentDescription = stringResource(R.string.info_cd))
                 }
             }
             LazyRow(
@@ -299,7 +305,11 @@ fun MapScreen() {
                     AssistChip(
                         onClick = { doSearch(chip.query) },
                         label = { Text(chip.label, fontSize = 16.sp) },
-                        modifier = Modifier.height(48.dp)
+                        modifier = Modifier.height(48.dp),
+                        colors = AssistChipDefaults.assistChipColors(
+                            containerColor = Color.White,
+                            labelColor = Color(0xFF1B1B1B)
+                        )
                     )
                 }
             }
@@ -366,7 +376,12 @@ fun MapScreen() {
         AlertDialog(
             onDismissRequest = { showInfo = false },
             title = { Text(stringResource(R.string.info_title)) },
-            text = { Text(stringResource(R.string.info_message)) },
+            text = {
+                Text(
+                    stringResource(R.string.info_message) + "\n\n" +
+                        stringResource(R.string.info_version, BuildConfig.VERSION_NAME, BuildConfig.VERSION_CODE)
+                )
+            },
             confirmButton = {
                 TextButton(onClick = { showInfo = false }) {
                     Text(stringResource(R.string.close))
