@@ -9,11 +9,12 @@ import androidx.compose.material3.Surface
 import androidx.compose.ui.Modifier
 import com.momro.weltentdecker.ui.MapScreen
 import com.momro.weltentdecker.ui.theme.WeltEntdeckerTheme
+import org.maplibre.android.MapLibre
 
 class MainActivity : ComponentActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
-        OsmDroidConfig.init(applicationContext)
+        MapLibre.getInstance(applicationContext)
         setContent {
             WeltEntdeckerTheme {
                 Surface(

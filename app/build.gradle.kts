@@ -6,14 +6,14 @@ plugins {
 
 android {
     namespace = "com.momro.weltentdecker"
-    compileSdk = 34
+    compileSdk = 35
 
     defaultConfig {
         applicationId = "com.momro.weltentdecker"
         minSdk = 26
         targetSdk = 34
-        versionCode = 8
-        versionName = "1.7.0"
+        versionCode = 9
+        versionName = "1.8.0"
     }
 
     signingConfigs {
@@ -53,6 +53,17 @@ android {
     packaging {
         resources {
             excludes += "/META-INF/{AL2.0,LGPL2.1}"
+            excludes += listOf(
+                "META-INF/LICENSE.md",
+                "META-INF/LICENSE.txt",
+                "META-INF/NOTICE.md",
+                "META-INF/NOTICE.txt",
+                "META-INF/versions/9/module-info.class",
+                "META-INF/versions/9/OSGI-INF/MANIFEST.MF"
+            )
+        }
+        jniLibs {
+            pickFirsts += "**/libc++_shared.so"
         }
     }
 }
@@ -68,5 +79,6 @@ dependencies {
     implementation("com.google.android.material:material:1.12.0")
     implementation("org.jetbrains.kotlinx:kotlinx-coroutines-android:1.8.1")
 
-    implementation("org.osmdroid:osmdroid-android:6.1.20")
+    // MapLibre GL Native (OpenGL ES) mit Globe-Projektion – Pre-Release mit "projection": {"type": "globe"}
+    implementation("org.maplibre.gl:android-sdk-opengl:2026.11.2-globe")
 }

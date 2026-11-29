@@ -1,0 +1,76 @@
+{
+  "version": 8,
+  "name": "Welt-Entdecker",
+  "projection": {
+    "type": "globe"
+  },
+  "sources": {
+    "esri-satellite": {
+      "type": "raster",
+      "tiles": [
+        "https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}"
+      ],
+      "tileSize": 256,
+      "maxzoom": 19,
+      "attribution": "Tiles &copy; Esri &mdash; Source: Esri, Maxar, Earthstar Geographics, and the GIS User Community"
+    },
+    "labels": {
+      "type": "raster",
+      "tiles": [
+        "https://basemaps.cartocdn.com/rastertiles/voyager_only_labels/{z}/{x}/{y}@2x.png"
+      ],
+      "tileSize": 256,
+      "maxzoom": 19,
+      "attribution": "&copy; <a href=\"https://www.openstreetmap.org/copyright\">OpenStreetMap</a>-Mitwirkende &copy; <a href=\"https://carto.com/attributions\">CARTO</a>"
+    },
+    "terrain-dem": {
+      "type": "raster-dem",
+      "tiles": [
+        "https://s3.amazonaws.com/elevation-tiles-prod/terrarium/{z}/{x}/{y}.png"
+      ],
+      "encoding": "terrarium",
+      "tileSize": 256,
+      "maxzoom": 15,
+      "attribution": "H&ouml;hendaten: AWS Terrain Tiles &mdash; &copy; OpenStreetMap-Mitwirkende (ODbL)"
+    }
+  },
+  "layers": [
+    {
+      "id": "space",
+      "type": "background",
+      "paint": {
+        "background-color": "#0b1e4b"
+      }
+    },
+    {
+      "id": "satellite-layer",
+      "type": "raster",
+      "source": "esri-satellite"
+    },
+    {
+      "id": "labels-layer",
+      "type": "raster",
+      "source": "labels"
+    }
+  ],
+  "terrain": {
+    "source": "terrain-dem",
+    "exaggeration": 1.5
+  },
+  "sky": {
+    "sky-color": "#199EF3",
+    "sky-horizon-blend": 0.5,
+    "horizon-color": "#ffffff",
+    "horizon-fog-blend": 0.5,
+    "fog-color": "#0000ff",
+    "fog-ground-blend": 0.5,
+    "atmosphere-blend": [
+      "interpolate",
+      ["linear"],
+      ["zoom"],
+      0, 1,
+      10, 1,
+      12, 0
+    ]
+  }
+}

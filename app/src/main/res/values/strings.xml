@@ -13,11 +13,7 @@
     <string name="you_are_here">Du bist hier!</string>
     <string name="permission_denied">Ohne Standort-Erlaubnis kann ich nicht zeigen, wo du bist 😕</string>
     <string name="info_title">Über diese App</string>
-    <string name="info_message">Welt-Entdecker ist eine kostenlose Karten-App für Kinder – eine Alternative zu Google Earth.\n\n• Kein Login, keine Werbung, kein Tracking – es werden keine Daten gesammelt oder verschickt.\n• Dein Standort wird nur lokal auf der Karte angezeigt und nicht gespeichert.\n• Karte: Esri World Physical Map + World Imagery Satellit (keine Straßen) – © Esri, USGS, NOAA, Natural Earth; Grenzen &amp; Ortsnamen: © Esri, HERE, Garmin, OpenStreetMap-Mitwirkende\n• Ortssuche: Nominatim (OpenStreetMap)\n\nTipp: Zoome mit zwei Fingern oder den großen +/−-Knöpfen!</string>
+    <string name="info_message">Welt-Entdecker ist eine kostenlose Karten-App für Kinder – eine Alternative zu Google Earth.\n\n• Kein Login, keine Werbung, kein Tracking – es werden keine Daten gesammelt oder verschickt.\n• Dein Standort wird nur lokal auf der Karte angezeigt und nicht gespeichert.\n• Eine einzige Karten-Engine (MapLibre GL, Open Source): Starte auf der drehbaren 3D-Erde und zoome nahtlos in die flache Satellitenkarte hinein.\n• Karte: Esri World Imagery Satellit (keine Straßen) – © Esri, Maxar, Earthstar Geographics\n• Länder, Meere &amp; Ortsnamen: CARTO Voyager Labels – © OpenStreetMap-Mitwirkende, © CARTO\n• 3D-Gelände: AWS Terrarium Höhenmodell\n• Ortssuche: Nominatim (OpenStreetMap)\n\nTipp: Wische, um die Erde zu drehen – mit zwei Fingern zoomst und kippst du. Beim Hineinzoomen wird die Kugel automatisch zur flachen Karte!</string>
     <string name="close">Schließen</string>
-    <string name="globe_hint">🌍 Wisch zum Drehen/Kippen! Mit zwei Fingern reinzoomen oder + drücken</string>
     <string name="info_version">Version %1$s (Build %2$d)</string>
-    <string name="options_cd">Optionen</string>
-    <string name="borders_label">Ländergrenzen (bis Zoom 9)</string>
-    <string name="places_label">Ortsnamen (ab Zoom 10)</string>
 </resources>
