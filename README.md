@@ -6,7 +6,7 @@ Kinderfreundliche Karten-App als Alternative zu Google Earth – mit Karten von 
 ## Funktionen
 
 - Vollbild-Karte (osmdroid, **keine Straßen**): bis Zoom 8 buntes **Esri World Physical Map** (Natural Earth, mit Meer-/Gebirgs-Labels), ab Zoom 9 **World Terrain Base** (detaillierte Landschaft). Darüber zuschaltbar per **Options-Menü (⚙)**: **Ländergrenzen & Ortsnamen** (Esri Reference Boundaries & Places, transparent, bis Zoom 23 – je näher man zoomt, desto mehr Städtenamen)
-- **3D-Globus**: Die App startet auf einer echten, frei drehbaren Erdkugel (Yaw+Pitch per Wisch, Drehrichtung wie auf der Karte) vor hellem Sternenhimmel; Textur: NASA Blue Marble (wolkenfrei, aufgehellt). Beim Zoomen **fließender Übergang**: Der Globus vergrößert sich wie ein Hineinzoomen und blendet zwischen Zoom 6 und 7 aus; **Zwei-Finger-Zoom direkt vom Globus aus** möglich
+- **3D-Globus**: Die App startet auf einer echten, frei drehbaren Erdkugel (Yaw+Pitch per Wisch, Drehrichtung wie auf der Karte, flüssig dank asynchronem Rendering) vor hellem Sternenhimmel; Textur: NASA Blue Marble (wolkenfrei, per Gamma-Korrektur aufgehellt + Lambert-Licht im Renderer). Beim Zoomen **fließender Übergang**: Der Globus vergrößert sich wie ein Hineinzoomen und blendet zwischen Zoom 6 und 7 aus; **Zwei-Finger-Zoom direkt vom Globus aus** möglich
 - Große, einfache Knöpfe: **+ / −** (Zoomen) und **„Wo bin ich?"** (Standort wird nur lokal angezeigt)
 - Zoomen auch per Zwei-Finger-Geste
 - Ortssuche (Nominatim/OpenStreetMap)
@@ -80,6 +80,6 @@ deinstalliert werden – danach funktionieren Updates ohne Deinstallation.
 ## Karten- & Suchdaten
 
 - Karten © [OpenStreetMap-Mitwirkende](https://www.openstreetmap.org/copyright) (ODbL)
-- Kacheln: [Esri](https://www.esri.com/) World Physical Map / World Terrain Base / Reference Boundaries & Places (© Esri, USGS, NOAA, Natural Earth, HERE, Garmin, © OpenStreetMap-Mitwirkende; User-Agent ist in der App gesetzt)
+- Kacheln: [Esri](https://www.esri.com/) World Physical Map / World Imagery / Reference Boundaries & Places (© Esri, USGS, NOAA, Natural Earth, HERE, Garmin, © OpenStreetMap-Mitwirkende; User-Agent ist in der App gesetzt)
 - Ortssuche: [Nominatim](https://nominatim.openstreetmap.org/) (nur bei Nutzereingabe, max. 1 Anfrage/s)
 - Globus-Textur: NASA Blue Marble (wolkenfrei, Public Domain), bezogen aus den [three-globe-Beispielen](https://github.com/vasturiano/three-globe/tree/master/example/img)

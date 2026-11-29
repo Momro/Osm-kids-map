@@ -3,10 +3,6 @@ package com.momro.weltentdecker.ui
 import android.Manifest
 import android.graphics.Bitmap
 import android.graphics.BitmapFactory
-import android.graphics.Canvas
-import android.graphics.ColorMatrix
-import android.graphics.ColorMatrixColorFilter
-import android.graphics.Paint
 import android.location.Location
 import android.widget.Toast
 import androidx.activity.compose.rememberLauncherForActivityResult
@@ -84,6 +80,7 @@ import org.osmdroid.util.MapTileIndex
 import org.osmdroid.views.MapView
 import org.osmdroid.views.overlay.Marker
 import org.osmdroid.views.overlay.TilesOverlay
+import kotlin.math.pow
 
 private const val ESRI_BASE = "https://server.arcgisonline.com/ArcGIS/rest/services/"
 
@@ -99,8 +96,9 @@ private val terrainTileSource = object : OnlineTileSourceBase(
 ) {
     override fun getTileURLString(pMapTileIndex: Long): String {
         val z0 = MapTileIndex.getZoom(pMapTileIndex)
-        val service = if (z0 <= 8) "World_Physical_Map" else "World_Terrain_Base"
-        return esriTile(z0, MapTileIndex.getX(pMapTileIndex), MapTileIndex.getY(pMapTileIndex), service, 13)
+        val service = if (z0 <= 8) "World_Physical_Map" else "World_Imagery"
+        val maxZ = if (z0 <= 8) 13 else 19
+        return esriTile(z0, MapTileIndex.getX(pMapTileIndex), MapTileIndex.getY(pMapTileIndex), service, maxZ)
     }
 }
 
@@ -135,26 +133,27 @@ fun MapScreen() {
     var globeAlpha by remember { mutableStateOf(1f) }
     var menuExpanded by remember { mutableStateOf(false) }
     var showBorders by remember { mutableStateOf(true) }
+    var showPlaces by remember { mutableStateOf(false) }
     val earthTexture = remember {
-        val opts = BitmapFactory.Options().apply { inSampleSize = 2 }
+        val opts = BitmapFactory.Options().apply { inSampleSize = 4 }
         val src = BitmapFactory.decodeResource(context.resources, R.drawable.earth, opts) ?: return@remember null
-        val cm = ColorMatrix().apply {
-            setSaturation(1.25f)
-            val b = 30f / 255f
-            postConcat(
-                ColorMatrix(
-                    floatArrayOf(
-                        1f, 0f, 0f, 0f, b,
-                        0f, 1f, 0f, 0f, b,
-                        0f, 0f, 1f, 0f, b,
-                        0f, 0f, 0f, 1f, 0f
-                    )
-                )
-            )
+        val w = src.width
+        val h = src.height
+        val px = IntArray(w * h)
+        src.getPixels(px, 0, w, 0, 0, w, h)
+        val gamma = 1f / 1.7f
+        for (i in px.indices) {
+            val c = px[i]
+            var r = ((c shr 16 and 0xFF) / 255f).pow(gamma)
+            var g = ((c shr 8 and 0xFF) / 255f).pow(gamma)
+            var b = ((c and 0xFF) / 255f).pow(gamma)
+            val lum = 0.299f * r + 0.587f * g + 0.114f * b
+            r = (lum + (r - lum) * 1.3f).coerceIn(0f, 1f)
+            g = (lum + (g - lum) * 1.3f).coerceIn(0f, 1f)
+            b = (lum + (b - lum) * 1.3f).coerceIn(0f, 1f)
+            px[i] = (c and 0xFF000000.toInt()) or ((r * 255f).toInt() shl 16) or ((g * 255f).toInt() shl 8) or (b * 255f).toInt()
         }
-        Bitmap.createBitmap(src.width, src.height, Bitmap.Config.ARGB_8888).also { out ->
-            Canvas(out).drawBitmap(src, 0f, 0f, Paint().apply { colorFilter = ColorMatrixColorFilter(cm) })
-        }
+        Bitmap.createBitmap(px, w, h, Bitmap.Config.ARGB_8888)
     }
     val bordersOverlay = remember {
         TilesOverlay(MapTileProviderBasic(context, bordersPlacesSource), context)
@@ -262,6 +261,8 @@ fun MapScreen() {
                     addMapListener(object : MapListener {
                         override fun onZoom(event: ZoomEvent?): Boolean {
                             globeAlpha = ((7.0 - zoomLevelDouble) / 1.0).coerceIn(0.0, 1.0).toFloat()
+                            val z = zoomLevelDouble
+                            bordersOverlay.setEnabled((showBorders && z < 10.0) || (showPlaces && z >= 10.0))
                             return false
                         }
 
@@ -277,9 +278,9 @@ fun MapScreen() {
             onDispose { mapView?.onPause() }
         }
 
-        LaunchedEffect(mapView, showBorders) {
+        LaunchedEffect(mapView, showBorders, showPlaces) {
             val mv = mapView ?: return@LaunchedEffect
-            if (showBorders) {
+            if (showBorders || showPlaces) {
                 if (!mv.overlays.contains(bordersOverlay)) mv.overlays.add(0, bordersOverlay)
             } else {
                 mv.overlays.remove(bordersOverlay)
@@ -359,6 +360,13 @@ fun MapScreen() {
                         onClick = { showBorders = !showBorders },
                         trailingIcon = {
                             Switch(checked = showBorders, onCheckedChange = null)
+                        }
+                    )
+                    DropdownMenuItem(
+                        text = { Text(stringResource(R.string.places_label)) },
+                        onClick = { showPlaces = !showPlaces },
+                        trailingIcon = {
+                            Switch(checked = showPlaces, onCheckedChange = null)
                         }
                     )
                 }

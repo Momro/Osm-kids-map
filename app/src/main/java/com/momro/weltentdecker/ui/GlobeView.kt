@@ -16,6 +16,7 @@ import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.padding
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
@@ -34,6 +35,8 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.momro.weltentdecker.R
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.withContext
 import kotlin.math.PI
 import kotlin.math.asin
 import kotlin.math.atan2
@@ -42,7 +45,7 @@ import kotlin.math.sin
 import kotlin.math.sqrt
 import kotlin.random.Random
 
-private const val GLOBE_SIZE = 512
+private const val GLOBE_SIZE = 384
 
 @Composable
 fun GlobeOverlay(
@@ -55,9 +58,13 @@ fun GlobeOverlay(
     var yaw by remember { mutableStateOf(0f) }
     var pitch by remember { mutableStateOf(0f) }
 
-    val key = Triple((yaw * 32).toInt(), (pitch * 32).toInt(), (alpha * 20).toInt())
-    val globe = remember(texture, key) {
-        renderGlobeBitmap(texture, yaw, pitch, 1f + (1f - alpha) * 0.8f)
+    val key = Triple((yaw * 48).toInt(), (pitch * 48).toInt(), (alpha * 20).toInt())
+    var globe by remember { mutableStateOf(Bitmap.createBitmap(GLOBE_SIZE, GLOBE_SIZE, Bitmap.Config.ARGB_8888)) }
+    LaunchedEffect(texture, key) {
+        val b = withContext(Dispatchers.Default) {
+            renderGlobeBitmap(texture, yaw, pitch, 1f + (1f - alpha) * 0.8f)
+        }
+        globe = b
     }
 
     val stars = remember {
@@ -147,7 +154,7 @@ private fun renderGlobeBitmap(
             val ty = (((PI / 2.0 - lat) / PI) * texH).toInt().coerceIn(0, texH - 1)
             val src = texPixels[ty * texW + tx]
             val diff = (u * lx + y0 * ly + w * lz).coerceAtLeast(0.0)
-            val f = (0.82 + 0.40 * diff).coerceAtMost(1.18)
+            val f = (0.92 + 0.28 * diff).coerceAtMost(1.2)
             val a = src ushr 24
             val pr = ((src shr 16 and 0xFF) * f).toInt().coerceAtMost(255)
             val pg = ((src shr 8 and 0xFF) * f).toInt().coerceAtMost(255)
