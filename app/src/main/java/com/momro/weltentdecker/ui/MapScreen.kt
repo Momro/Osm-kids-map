@@ -153,7 +153,7 @@ fun MapScreen() {
             )
         }
         Bitmap.createBitmap(src.width, src.height, Bitmap.Config.ARGB_8888).also { out ->
-            Canvas(out).drawBitmap(src, 0f, 0f, Paint(ColorMatrixColorFilter(cm)))
+            Canvas(out).drawBitmap(src, 0f, 0f, Paint().apply { colorFilter = ColorMatrixColorFilter(cm) })
         }
     }
     val bordersOverlay = remember {
