@@ -25,6 +25,7 @@ import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Info
 import androidx.compose.material.icons.filled.MyLocation
 import androidx.compose.material.icons.filled.Search
+import androidx.compose.material.icons.filled.Settings
 import androidx.compose.material.icons.filled.ZoomIn
 import androidx.compose.material.icons.filled.ZoomOut
 import androidx.compose.material3.AlertDialog
@@ -33,6 +34,8 @@ import androidx.compose.material3.AssistChipDefaults
 import androidx.compose.material3.Card
 import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.CircularProgressIndicator
+import androidx.compose.material3.DropdownMenu
+import androidx.compose.material3.DropdownMenuItem
 import androidx.compose.material3.FloatingActionButton
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
@@ -40,6 +43,7 @@ import androidx.compose.material3.IconButtonDefaults
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.OutlinedTextFieldDefaults
+import androidx.compose.material3.Switch
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
@@ -79,21 +83,27 @@ import org.osmdroid.views.overlay.Marker
 
 private data class ChipItem(val label: String, val query: String)
 
-private val topoTileSource = object : OnlineTileSourceBase(
-    "OpenTopoMap",
-    0,
-    17,
-    256,
-    ".png",
-    arrayOf(
-        "https://a.tile.opentopomap.org/",
-        "https://b.tile.opentopomap.org/",
-        "https://c.tile.opentopomap.org/"
-    )
-) {
-    override fun getTileURLString(pMapTileIndex: Long): String =
-        "$baseUrl${MapTileIndex.getZoom(pMapTileIndex)}/${MapTileIndex.getX(pMapTileIndex)}/${MapTileIndex.getY(pMapTileIndex)}.png"
-}
+private fun esriTileSource(name: String, service: String, maxServiceZoom: Int) =
+    object : OnlineTileSourceBase(
+        name,
+        0,
+        18,
+        256,
+        "",
+        arrayOf("https://server.arcgisonline.com/ArcGIS/rest/services/$service/MapServer/tile/")
+    ) {
+        override fun getTileURLString(pMapTileIndex: Long): String {
+            val z0 = MapTileIndex.getZoom(pMapTileIndex)
+            val z = minOf(z0, maxServiceZoom)
+            val dz = z0 - z
+            val x = MapTileIndex.getX(pMapTileIndex) shr dz
+            val y = MapTileIndex.getY(pMapTileIndex) shr dz
+            return "$baseUrl$z/$y/$x"
+        }
+    }
+
+private val terrainWithBorders = esriTileSource("Esri World Terrain Base", "World_Terrain_Base", 16)
+private val terrainShadedOnly = esriTileSource("Esri World Shaded Relief", "World_Shaded_Relief", 11)
 
 private val chips = listOf(
     ChipItem("🦁 Zoo", "Zoo"),
@@ -118,7 +128,9 @@ fun MapScreen() {
     var showInfo by remember { mutableStateOf(false) }
     var searchMarker by remember { mutableStateOf<Marker?>(null) }
     var hereMarker by remember { mutableStateOf<Marker?>(null) }
-    var showGlobe by remember { mutableStateOf(true) }
+    var globeAlpha by remember { mutableStateOf(1f) }
+    var menuExpanded by remember { mutableStateOf(false) }
+    var showBorders by remember { mutableStateOf(true) }
     val earthTexture = remember { BitmapFactory.decodeResource(context.resources, R.drawable.earth) }
 
     fun doSearch(term: String = query) {
@@ -208,21 +220,25 @@ fun MapScreen() {
         }
     }
 
+    fun applyTileSource() {
+        mapView?.setTileSource(if (showBorders) terrainWithBorders else terrainShadedOnly)
+    }
+
     Box(modifier = Modifier.fillMaxSize()) {
         AndroidView(
             modifier = Modifier.fillMaxSize(),
             factory = { ctx ->
                 MapView(ctx).apply {
-                    setTileSource(topoTileSource)
+                    setTileSource(terrainWithBorders)
                     setMultiTouchControls(true)
                     setBuiltInZoomControls(false)
                     minZoomLevel = 3.0
-                    maxZoomLevel = 19.0
+                    maxZoomLevel = 18.0
                     controller.setZoom(4.5)
                     controller.setCenter(GeoPoint(51.1657, 10.4515))
                     addMapListener(object : MapListener {
                         override fun onZoom(event: ZoomEvent?): Boolean {
-                            showGlobe = zoomLevelDouble < 7.0
+                            globeAlpha = ((7.0 - zoomLevelDouble) / 2.0).coerceIn(0.0, 1.0).toFloat()
                             return false
                         }
 
@@ -238,10 +254,11 @@ fun MapScreen() {
             onDispose { mapView?.onPause() }
         }
 
-        if (showGlobe && earthTexture != null) {
+        if (globeAlpha > 0f && earthTexture != null) {
             GlobeOverlay(
                 texture = earthTexture,
                 onTap = { mapView?.controller?.zoomIn() },
+                alpha = globeAlpha,
                 modifier = Modifier.fillMaxSize()
             )
         }
@@ -286,6 +303,27 @@ fun MapScreen() {
                             )
                         }
                     }
+                }
+                IconButton(
+                    onClick = { menuExpanded = true },
+                    colors = IconButtonDefaults.iconButtonColors(
+                        containerColor = Color.White,
+                        contentColor = MaterialTheme.colorScheme.primary
+                    )
+                ) {
+                    Icon(Icons.Default.Settings, contentDescription = stringResource(R.string.options_cd))
+                }
+                DropdownMenu(expanded = menuExpanded, onDismissRequest = { menuExpanded = false }) {
+                    DropdownMenuItem(
+                        text = { Text(stringResource(R.string.borders_label)) },
+                        onClick = {
+                            showBorders = !showBorders
+                            applyTileSource()
+                        },
+                        trailingIcon = {
+                            Switch(checked = showBorders, onCheckedChange = null)
+                        }
+                    )
                 }
                 IconButton(
                     onClick = { showInfo = true },

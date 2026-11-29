@@ -4,10 +4,7 @@ import android.graphics.Bitmap
 import android.graphics.Canvas as AndroidCanvas
 import android.graphics.Color as AndroidColor
 import android.graphics.Paint
-import android.graphics.Path
 import android.graphics.RadialGradient
-import android.graphics.Rect
-import android.graphics.RectF
 import android.graphics.Shader
 import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.Image
@@ -25,6 +22,7 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.alpha
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
@@ -38,27 +36,28 @@ import androidx.compose.ui.unit.sp
 import com.momro.weltentdecker.R
 import kotlin.math.PI
 import kotlin.math.asin
-import kotlin.math.ceil
+import kotlin.math.atan2
 import kotlin.math.cos
-import kotlin.math.floor
+import kotlin.math.sin
+import kotlin.math.sqrt
 import kotlin.random.Random
 
-private const val GLOBE_SIZE = 768
+private const val GLOBE_SIZE = 512
 
 @Composable
-fun GlobeOverlay(texture: Bitmap, onTap: () -> Unit = {}, modifier: Modifier = Modifier) {
-    var phase by remember { mutableStateOf(0f) }
-    var tilt by remember { mutableStateOf(0f) }
-    val texWf = texture.width.toFloat()
+fun GlobeOverlay(texture: Bitmap, onTap: () -> Unit = {}, alpha: Float = 1f, modifier: Modifier = Modifier) {
+    var yaw by remember { mutableStateOf(0f) }
+    var pitch by remember { mutableStateOf(0f) }
 
-    val globe = remember(texture, phase, tilt) { renderGlobeBitmap(texture, phase, tilt) }
+    val key = ((yaw * 32).toInt() shl 16) xor (pitch * 32).toInt()
+    val globe = remember(texture, key) { renderGlobeBitmap(texture, yaw, pitch) }
 
     val stars = remember {
         val rnd = Random(42)
         List(240) { Offset(rnd.nextFloat(), rnd.nextFloat()) to rnd.nextFloat() }
     }
 
-    Box(modifier = modifier.fillMaxSize().background(Color(0xFF0A1230))) {
+    Box(modifier = modifier.fillMaxSize().alpha(alpha).background(Color(0xFF0A1230))) {
         Canvas(modifier = Modifier.fillMaxSize()) {
             drawRect(Brush.verticalGradient(listOf(Color(0xFF16296B), Color(0xFF070D24))))
             val small = stars.filter { it.second < 0.8f }
@@ -77,9 +76,8 @@ fun GlobeOverlay(texture: Bitmap, onTap: () -> Unit = {}, modifier: Modifier = M
                 .pointerInput(texture) {
                     detectDragGestures { _, drag ->
                         val d = minOf(size.width, size.height).toFloat()
-                        val v = phase + drag.x * texWf / (PI.toFloat() * d)
-                        phase = ((v % texWf) + texWf) % texWf
-                        tilt = (tilt + drag.y / d).coerceIn(-0.3f, 0.3f)
+                        yaw -= drag.x / d * PI.toFloat()
+                        pitch = (pitch - drag.y / d * (PI.toFloat() / 2f)).coerceIn(-1.45f, 1.45f)
                     }
                 }
                 .pointerInput(Unit) {
@@ -97,15 +95,42 @@ fun GlobeOverlay(texture: Bitmap, onTap: () -> Unit = {}, modifier: Modifier = M
     }
 }
 
-private fun renderGlobeBitmap(texture: Bitmap, phaseTex: Float, tiltNorm: Float, outSize: Int = GLOBE_SIZE): Bitmap {
+private fun renderGlobeBitmap(texture: Bitmap, yaw: Float, pitch: Float, outSize: Int = GLOBE_SIZE): Bitmap {
+    val texW = texture.width
+    val texH = texture.height
+    val texPixels = IntArray(texW * texH)
+    texture.getPixels(texPixels, 0, texW, 0, 0, texW, texH)
+
+    val pixels = IntArray(outSize * outSize)
+    val r = outSize / 2f
+    val cosY = cos(yaw.toDouble())
+    val sinY = sin(yaw.toDouble())
+    val cosP = cos(pitch.toDouble())
+    val sinP = sin(pitch.toDouble())
+    for (j in 0 until outSize) {
+        val v = (j + 0.5f - r) / r
+        val y0 = (-v).toDouble()
+        val row = j * outSize
+        for (i in 0 until outSize) {
+            val u = ((i + 0.5f - r) / r).toDouble()
+            val w2 = u * u + v * v
+            if (w2 >= 1.0) continue
+            val w = sqrt(1.0 - w2)
+            val x1 = u * cosY - w * sinY
+            val z1 = u * sinY + w * cosY
+            val y2 = y0 * cosP + z1 * sinP
+            val z2 = -y0 * sinP + z1 * cosP
+            val lat = asin(y2.coerceIn(-1.0, 1.0))
+            val lon = atan2(x1, z2)
+            var tx = (((lon + PI) / (2.0 * PI)) * texW).toInt()
+            tx = ((tx % texW) + texW) % texW
+            val ty = (((PI / 2.0 - lat) / PI) * texH).toInt().coerceIn(0, texH - 1)
+            pixels[row + i] = texPixels[ty * texW + tx]
+        }
+    }
+
     val out = Bitmap.createBitmap(outSize, outSize, Bitmap.Config.ARGB_8888)
     val canvas = AndroidCanvas(out)
-    val r = outSize / 2f
-    val texW = texture.width
-    val texWf = texW.toFloat()
-    val texH = texture.height
-    val tiltPx = (tiltNorm * outSize).coerceIn(-outSize * 0.3f, outSize * 0.3f)
-
     val glowPaint = Paint().apply {
         shader = RadialGradient(
             r, r, r * 1.15f,
@@ -115,33 +140,7 @@ private fun renderGlobeBitmap(texture: Bitmap, phaseTex: Float, tiltNorm: Float,
         )
     }
     canvas.drawCircle(r, r, r * 1.15f, glowPaint)
-
-    canvas.save()
-    canvas.clipPath(Path().apply { addCircle(r, r, r, Path.Direction.CW) })
-
-    val slicePaint = Paint(Paint.ANTI_ALIAS_FLAG).apply { isFilterBitmap = true }
-    val src = Rect()
-    val dst = RectF()
-    val step = 2
-    var i = 0
-    while (i < outSize) {
-        val u = (i + step / 2f - r) / r
-        if (u > -1f && u < 1f) {
-            val lon = asin(u.toDouble())
-            val raw = ((lon + PI) / (2.0 * PI)).toFloat() * texWf + phaseTex
-            val texCenter = ((raw % texWf) + texWf) % texWf
-            val cosLon = cos(lon).toFloat().coerceAtLeast(0.05f)
-            val dTex = (texW / (2.0 * PI * r * cosLon) * step).toFloat()
-            val left = floor((texCenter - dTex / 2).toDouble()).toInt().coerceIn(0, texW - 1)
-            var right = ceil((texCenter + dTex / 2).toDouble()).toInt().coerceIn(1, texW)
-            if (right <= left) right = left + 1
-            src.set(left, 0, right, texH)
-            dst.set(i.toFloat(), tiltPx, (i + step).toFloat(), outSize + tiltPx)
-            canvas.drawBitmap(texture, src, dst, slicePaint)
-        }
-        i += step
-    }
-
+    canvas.drawBitmap(Bitmap.createBitmap(pixels, outSize, outSize, Bitmap.Config.ARGB_8888), 0f, 0f, null)
     val shadePaint = Paint().apply {
         shader = RadialGradient(
             r, r, r,
@@ -151,7 +150,6 @@ private fun renderGlobeBitmap(texture: Bitmap, phaseTex: Float, tiltNorm: Float,
         )
     }
     canvas.drawCircle(r, r, r, shadePaint)
-
     val highlightPaint = Paint().apply {
         shader = RadialGradient(
             r * 0.7f, r * 0.65f, r * 0.8f,
@@ -161,9 +159,6 @@ private fun renderGlobeBitmap(texture: Bitmap, phaseTex: Float, tiltNorm: Float,
         )
     }
     canvas.drawCircle(r, r, r, highlightPaint)
-
-    canvas.restore()
-
     val ringPaint = Paint(Paint.ANTI_ALIAS_FLAG).apply {
         style = Paint.Style.STROKE
         strokeWidth = outSize / 128f

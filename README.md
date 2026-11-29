@@ -5,8 +5,8 @@ Kinderfreundliche Karten-App als Alternative zu Google Earth – mit Karten von 
 
 ## Funktionen
 
-- Vollbild-Karte mit **OpenTopoMap**-Kacheln (osmdroid) – topografische Landkarte mit Bergen, Tälern und Höhenlinien statt Stadt-Fokus
-- **3D-Globus**: Die App startet auf einer hellen Erdkugel vor Sternenhimmel (Höhenmodell mit Höhenfarben: Ozean blau, Tiefland grün, Berge braun/weiß); sie bleibt bis Zoom 7 sichtbar. Per Wischen drehbar **und kippbar** (oben/unten), Zwei-Finger-Zoom geht auch vom Globus aus; Tippen oder + drücken holt die Landkarte hervor
+- Vollbild-Karte mit **Esri World Terrain** (osmdroid) – reine Landschaft/Schummerung mit Städtenamen, praktisch keine Straßen. Per **Options-Menü (⚙)** lassen sich die Ländergrenzen umschalten (World Terrain Base ↔ Shaded Relief)
+- **3D-Globus**: Die App startet auf einer echten, frei drehbaren Erdkugel (Yaw+Pitch per Wisch, Drehrichtung wie auf der Karte) vor Sternenhimmel; Textur: Höhenmodell mit Höhenfarben. Beim Zoomen **fließender Übergang** (Crossfade) zur Landkarte zwischen Zoom 5 und 7; Zwei-Finger-Zoom geht auch vom Globus aus
 - Große, einfache Knöpfe: **+ / −** (Zoomen) und **„Wo bin ich?"** (Standort wird nur lokal angezeigt)
 - Zoomen auch per Zwei-Finger-Geste
 - Ortssuche (Nominatim/OpenStreetMap) plus Kinder-Chips: 🦁 Zoo, 🌳 Spielplatz, 🏰 Schloss, 🎢 Freizeitpark, 🏙️ Hochhaus, 🏛️ Akropolis
@@ -80,6 +80,6 @@ deinstalliert werden – danach funktionieren Updates ohne Deinstallation.
 ## Karten- & Suchdaten
 
 - Karten © [OpenStreetMap-Mitwirkende](https://www.openstreetmap.org/copyright) (ODbL)
-- Kacheln: [OpenTopoMap](https://opentopomap.org/) (© OpenTopoMap, CC-BY-SA; Tile-Usage-Policy wird eingehalten, User-Agent ist in der App gesetzt)
+- Kacheln: [Esri World Terrain](https://www.esri.com/) (© Esri u. a., freie Basemap-Nutzung mit Namensnennung; User-Agent ist in der App gesetzt)
 - Ortssuche: [Nominatim](https://nominatim.openstreetmap.org/) (nur bei Nutzereingabe, max. 1 Anfrage/s)
 - Globus-Textur: NASA-Höhenmodell (Public Domain) mit Höhenfarben, bezogen aus den [three-globe-Beispielen](https://github.com/vasturiano/three-globe/tree/master/example/img)
