@@ -1,12 +1,16 @@
 package com.momro.weltentdecker.ui
 
 import android.Manifest
+import android.graphics.Bitmap
 import android.graphics.BitmapFactory
+import android.graphics.Canvas
+import android.graphics.ColorMatrix
+import android.graphics.ColorMatrixColorFilter
+import android.graphics.Paint
 import android.location.Location
 import android.widget.Toast
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
-import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
@@ -16,7 +20,6 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.lazy.LazyColumn
-import androidx.compose.foundation.lazy.LazyRow
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.text.KeyboardActions
@@ -29,8 +32,6 @@ import androidx.compose.material.icons.filled.Settings
 import androidx.compose.material.icons.filled.ZoomIn
 import androidx.compose.material.icons.filled.ZoomOut
 import androidx.compose.material3.AlertDialog
-import androidx.compose.material3.AssistChip
-import androidx.compose.material3.AssistChipDefaults
 import androidx.compose.material3.Card
 import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.CircularProgressIndicator
@@ -84,8 +85,6 @@ import org.osmdroid.views.MapView
 import org.osmdroid.views.overlay.Marker
 import org.osmdroid.views.overlay.TilesOverlay
 
-private data class ChipItem(val label: String, val query: String)
-
 private const val ESRI_BASE = "https://server.arcgisonline.com/ArcGIS/rest/services/"
 
 private fun esriTile(z0: Int, x0: Int, y0: Int, service: String, maxServiceZoom: Int): String {
@@ -119,15 +118,6 @@ private val bordersPlacesSource = object : OnlineTileSourceBase(
         )
 }
 
-private val chips = listOf(
-    ChipItem("🦁 Zoo", "Zoo"),
-    ChipItem("🌳 Spielplatz", "Spielplatz"),
-    ChipItem("🏰 Schloss", "Schloss"),
-    ChipItem("🎢 Freizeitpark", "Freizeitpark"),
-    ChipItem("🏙️ Hochhaus", "Wolkenkratzer"),
-    ChipItem("🏛️ Akropolis", "Akropolis"),
-)
-
 @Composable
 fun MapScreen() {
     val context = LocalContext.current
@@ -147,7 +137,24 @@ fun MapScreen() {
     var showBorders by remember { mutableStateOf(true) }
     val earthTexture = remember {
         val opts = BitmapFactory.Options().apply { inSampleSize = 2 }
-        BitmapFactory.decodeResource(context.resources, R.drawable.earth, opts)
+        val src = BitmapFactory.decodeResource(context.resources, R.drawable.earth, opts) ?: return@remember null
+        val cm = ColorMatrix().apply {
+            setSaturation(1.25f)
+            val b = 30f / 255f
+            postConcat(
+                ColorMatrix(
+                    floatArrayOf(
+                        1f, 0f, 0f, 0f, b,
+                        0f, 1f, 0f, 0f, b,
+                        0f, 0f, 1f, 0f, b,
+                        0f, 0f, 0f, 1f, 0f
+                    )
+                )
+            )
+        }
+        Bitmap.createBitmap(src.width, src.height, Bitmap.Config.ARGB_8888).also { out ->
+            Canvas(out).drawBitmap(src, 0f, 0f, Paint(ColorMatrixColorFilter(cm)))
+        }
     }
     val bordersOverlay = remember {
         TilesOverlay(MapTileProviderBasic(context, bordersPlacesSource), context)
@@ -284,6 +291,13 @@ fun MapScreen() {
             GlobeOverlay(
                 texture = earthTexture,
                 onTap = { mapView?.controller?.zoomIn() },
+                onPinchZoom = { factor ->
+                    mapView?.let { mv ->
+                        mv.controller.setZoom(
+                            (mv.zoomLevelDouble * factor).coerceIn(mv.minZoomLevel, mv.maxZoomLevel)
+                        )
+                    }
+                },
                 alpha = globeAlpha,
                 modifier = Modifier.fillMaxSize()
             )
@@ -356,22 +370,6 @@ fun MapScreen() {
                     )
                 ) {
                     Icon(Icons.Default.Info, contentDescription = stringResource(R.string.info_cd))
-                }
-            }
-            LazyRow(
-                modifier = Modifier.padding(top = 8.dp),
-                horizontalArrangement = Arrangement.spacedBy(8.dp)
-            ) {
-                items(chips) { chip ->
-                    AssistChip(
-                        onClick = { doSearch(chip.query) },
-                        label = { Text(chip.label, fontSize = 16.sp) },
-                        modifier = Modifier.height(48.dp),
-                        colors = AssistChipDefaults.assistChipColors(
-                            containerColor = Color.White,
-                            labelColor = Color(0xFF1B1B1B)
-                        )
-                    )
                 }
             }
         }
