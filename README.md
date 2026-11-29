@@ -27,7 +27,7 @@
 ```
 .github/workflows/build-apk.yaml   # GitHub Actions: builds app-debug.apk on push to main/master
 app/
-  build.gradle.kts                # AGP 8.9.3, compileSdk 35, Kotlin 2.0.21, Compose BOM 2024.06.00, MapLibre android-sdk-opengl 2026.11.2-globe, minSdk 26 / target 34
+  build.gradle.kts                # AGP 8.9.3, compileSdk 35, Kotlin 2.2.20, Compose BOM 2025.02.00, MapLibre android-sdk-opengl 2026.11.2-globe, minSdk 26 / target 34
   src/main/AndroidManifest.xml    # INTERNET, ACCESS_NETWORK_STATE, FINE/COARSE_LOCATION, GLES 3.0
   src/main/assets/map_style.json  # MapLibre style: projection globe, Esri satellite + CARTO labels, AWS Terrarium terrain, sky
   src/main/java/com/momro/weltentdecker/
